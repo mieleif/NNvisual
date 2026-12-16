@@ -1,13 +1,9 @@
-'use client';
-
-import LearningNeuralNetwork from '@/components/LearningNeuralNetwork';
+import PlaygroundLoader from '@/components/PlaygroundLoader';
 
 export default function Home() {
   return (
-    <main className="p-4 md:p-6 lg:p-8">
-      <div className="max-w-screen-lg mx-auto">
-        <LearningNeuralNetwork />
-      </div>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
+      <PlaygroundLoader />
     </main>
   );
 }
