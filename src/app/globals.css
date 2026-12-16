@@ -1,15 +1,141 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-html,
-body {
-  overflow-x: hidden;
+@theme {
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), system-ui, sans-serif;
+
+  /* Papier millimétré et encre */
+  --color-paper: #f2f4f7;
+  --color-sheet: #ffffff;
+  --color-rule: #d9dfe8;
+  --color-ink: #16213a;
+  --color-ink-soft: #4a5672;
+  --color-ink-faint: #8792a8;
+
+  /* Signal : bleu = excite (poids positif), magenta = inhibe (poids négatif) */
+  --color-signal: #2f5bea;
+  --color-signal-wash: #e5ecfd;
+  --color-inhibit: #c2306b;
+  --color-inhibit-wash: #f9e4ed;
+
+  /* Surligneur : la réponse du réseau */
+  --color-marker: #ffe066;
 }
 
-body {
-  padding: 0;
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    /* Quadrillage léger : le réseau « lit » des pixels sur une grille */
+    background-image:
+      linear-gradient(var(--color-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .sheet {
+    background-color: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    border-radius: 14px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-sheet);
+    padding: 0.45rem 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--color-ink-faint);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #24325a;
+  }
+
+  .kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    border: 1px solid var(--color-rule);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0 0.3em;
+    font-size: 0.8em;
+    text-align: center;
+    color: var(--color-ink-soft);
+    background: var(--color-sheet);
+  }
+}
+
+/* Sur petit écran, le schéma est réduit : on grossit les titres et on masque les détails */
+@media (max-width: 639px) {
+  .network-diagram .diagram-heading {
+    font-size: 24px;
+  }
+  .network-diagram .diagram-detail {
+    display: none;
+  }
+}
+
+@keyframes learned {
+  0% {
+    box-shadow: 0 0 0 0 rgb(47 91 234 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(47 91 234 / 0);
+  }
+}
+.animate-learned {
+  animation: learned 600ms ease-out;
 }
