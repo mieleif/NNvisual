@@ -34,12 +34,18 @@ const DEMO_PER_CLASS = 6;
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 
 function loadInitialModel(): { model: Model; notice: string | null } {
+  let key = STORAGE_KEY;
+  let raw: string | null = null;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return { model: deserializeModel(saved).model, notice: null };
-    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacy) {
-      const { model } = deserializeModel(legacy);
+    raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { model: deserializeModel(raw).model, notice: null };
+    key = LEGACY_STORAGE_KEY;
+    raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (raw) {
+      const { model } = deserializeModel(raw);
+      // L'ancienne clé n'est supprimée qu'une fois la conversion réussie
+      localStorage.setItem(STORAGE_KEY, serializeModel(model));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
       return {
         model,
         notice: `Votre modèle de l’ancienne version a été converti : ${model.examples.length} exemples récupérés.`,
@@ -47,7 +53,18 @@ function loadInitialModel(): { model: Model; notice: string | null } {
     }
   } catch (error) {
     console.error('Modèle enregistré illisible, création d’un nouveau réseau :', error);
-    return { model: createModel(), notice: 'Le modèle enregistré était illisible : un nouveau réseau a été créé.' };
+    // Copie de secours avant que la sauvegarde automatique ne l'écrase
+    if (raw) {
+      try {
+        localStorage.setItem(`${key}-backup`, raw);
+      } catch (backupError) {
+        console.error('Copie de secours impossible :', backupError);
+      }
+    }
+    return {
+      model: createModel(),
+      notice: `Le modèle enregistré était illisible : un nouveau réseau a été créé (copie de secours : « ${key}-backup »).`,
+    };
   }
   return { model: createModel(), notice: null };
 }
@@ -80,7 +97,6 @@ export default function Playground() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, serializeModel(model));
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch (error) {
       console.error('Impossible d’enregistrer le modèle :', error);
     }

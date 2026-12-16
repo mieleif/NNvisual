@@ -125,3 +125,19 @@ describe('sauvegarde', () => {
     ).toThrow();
   });
 });
+
+describe('quota par classe', () => {
+  it('est respecté à la création et à l’import', () => {
+    const rng = seededRng(12);
+    const many = generateDemoExamples(2, MAX_EXAMPLES_PER_CLASS + 6, rng);
+    const model = createModel({ classCount: 2 }, many, rng);
+    expect(model.examples.filter((e) => e.target === 0)).toHaveLength(MAX_EXAMPLES_PER_CLASS);
+    // Les plus récents sont conservés
+    expect(model.examples.at(-1)).toEqual(many.at(-1));
+
+    const oversized = JSON.parse(serializeModel(model));
+    oversized.examples = many.map((e) => ({ p: e.pixels.join(''), t: e.target }));
+    const { model: loaded } = deserializeModel(JSON.stringify(oversized));
+    expect(loaded.examples.filter((e) => e.target === 1)).toHaveLength(MAX_EXAMPLES_PER_CLASS);
+  });
+});

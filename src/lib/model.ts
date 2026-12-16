@@ -132,6 +132,11 @@ export function addExample(examples: Example[], example: Example, maxPerClass = 
   return next.filter((_, i) => i !== oldest);
 }
 
+/** Applique le quota par classe à une liste (les plus récents sont conservés). */
+function capPerClass(examples: Example[], maxPerClass = MAX_EXAMPLES_PER_CLASS): Example[] {
+  return examples.reduce<Example[]>((kept, ex) => addExample(kept, ex, maxPerClass), []);
+}
+
 function runEpochs(network: NeuralNetwork, examples: Example[], epochs: number, rng: Rng): void {
   const inputs = examples.map((ex) => ({ input: toNetworkInput(ex.pixels), target: ex.target }));
   for (let e = 0; e < epochs; e++) {
@@ -146,7 +151,7 @@ export function createModel(
   rng: Rng = Math.random,
 ): Model {
   const clean = sanitizeSettings(settings);
-  const kept = examples.filter((ex) => ex.target >= 0 && ex.target < clean.classCount);
+  const kept = capPerClass(examples.filter((ex) => ex.target >= 0 && ex.target < clean.classCount));
   const network = networkFor(clean, rng);
   if (kept.length > 0) runEpochs(network, kept, REBUILD_EPOCHS, rng);
   return withHistory({ settings: clean, network, examples: kept, history: [] });
@@ -266,7 +271,7 @@ function parseExamples(raw: unknown, classCount: number): Example[] {
       examples.push({ pixels, target });
     }
   }
-  return examples;
+  return capPerClass(examples);
 }
 
 function parseHistory(raw: unknown): HistoryPoint[] {
